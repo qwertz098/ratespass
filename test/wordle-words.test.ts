@@ -29,7 +29,9 @@ test('Gelieferte Wortlisten im Repo: alle Wörter gültig formatiert, Lösungen 
     const words = read('words'), sol = read('solutions'), set = new Set(words)
     assert.ok(words.every((w) => normalizeWord(lang, w) === w), `${lang}: ungültiges Wort`)
     assert.ok(sol.every((w) => set.has(w)), `${lang}: Lösung nicht in der Rateliste`)
-    assert.ok(sol.length >= 1000 && words.length >= 5000, `${lang}: zu wenige Wörter (${sol.length}/${words.length})`)
+    assert.ok(sol.length >= 800 && words.length >= 5000, `${lang}: zu wenige Wörter (${sol.length}/${words.length})`)
     assert.equal(new Set(words).size, words.length, 'keine Dubletten')
+    const blocked = new Set(fs.readFileSync(new URL(`../wordlists/blocklist.${lang}.txt`, import.meta.url), 'utf8').split('\n').map((l) => l.replace(/#.*/, '').trim().replace(/^!/, '')).filter(Boolean))
+    assert.deepEqual(sol.filter((w) => blocked.has(w)), [], `${lang}: gesperrtes Wort in den Lösungen`)
   }
 })

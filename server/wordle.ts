@@ -26,14 +26,16 @@ const windowStart = (scope: Scope, today: string) => (scope === 'day' ? today : 
 
 /* ---------- Wortlisten ---------- */
 let loaded = false
-/** Liest wordlists/*.txt in die Datenbank (nur Neues; Sperren bleiben bestehen). */
+/** Liest wordlists/*.txt in die Datenbank (Sperren aus dem Admin bleiben bestehen). Lösungen werden abgeglichen: was nicht mehr in der Datei steht, bleibt nur als Eingabe gültig. */
 export function loadWordlists(dir = config.wordle.dir) {
   tx(() => {
     run("DELETE FROM wordle_words WHERE word GLOB '*[^a-z]*'") // frühere Fassungen kannten Wörter mit Umlauten
     for (const lang of WORDLE_LANGS) {
       const read = (n: string) => { const f = path.join(dir, `${lang}.${n}.txt`); return fs.existsSync(f) ? fs.readFileSync(f, 'utf8').split('\n').map((w) => normalizeWord(lang, w)).filter((w): w is string => !!w) : [] }
       for (const w of read('words')) run('INSERT OR IGNORE INTO wordle_words(lang,word,solution) VALUES(?,?,0)', lang, w)
-      for (const w of read('solutions')) run('INSERT INTO wordle_words(lang,word,solution) VALUES(?,?,1) ON CONFLICT(lang,word) DO UPDATE SET solution=1', lang, w)
+      const sol = read('solutions')
+      if (sol.length) run('UPDATE wordle_words SET solution=0 WHERE lang=? AND solution=1', lang) // fehlt die Datei, bleibt der bisherige Stand
+      for (const w of sol) run('INSERT INTO wordle_words(lang,word,solution) VALUES(?,?,1) ON CONFLICT(lang,word) DO UPDATE SET solution=1', lang, w)
     }
   })
   loaded = true

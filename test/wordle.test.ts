@@ -303,3 +303,15 @@ test('Eigene Statistik: gespielt/gelöst/%, Verteilung, aktuelle und längste Se
   const o = wordle.adminOverview(14).langs.find((l: any) => l.lang === 'en')!
   assert.ok(o.overall.games >= 12 && o.overall.group_games >= 4); assert.ok(o.streaks.ge3 >= 1)
 })
+
+test('Wortlisten neu laden: gestrichene Lösungen verschwinden aus bestehenden Datenbanken, bleiben aber als Eingabe gültig; Sperren bleiben', () => {
+  const row = (lang: string, w: string) => get<{ solution: number; banned: number }>('SELECT solution, banned FROM wordle_words WHERE lang=? AND word=?', lang, w)!
+  run("UPDATE wordle_words SET solution=1 WHERE (lang='de' AND word='langt') OR (lang='en' AND word='porno')") // Stand einer älteren Fassung
+  run("UPDATE wordle_words SET banned=1 WHERE lang='de' AND word='abend'")
+  wordle.loadWordlists()
+  assert.deepEqual({ ...row('de', 'langt') }, { solution: 0, banned: 0 }); assert.deepEqual({ ...row('en', 'porno') }, { solution: 0, banned: 0 })
+  assert.deepEqual({ ...row('de', 'abend') }, { solution: 1, banned: 1 })
+  wordle.loadWordlists('/gibt-es-nicht')
+  assert.equal(row('de', 'apfel').solution, 1, 'fehlende Dateien leeren die Lösungen nicht')
+  run("UPDATE wordle_words SET banned=0 WHERE lang='de' AND word='abend'")
+})
