@@ -21,7 +21,7 @@ Kacheln, Tastatur und Meldungen im Wordle nutzen **Clear Sans Bold** (Intel, Apa
 - **Nur Buchstaben A–Z.** Deutsche Wörter mit Ä, Ö, Ü oder ß sind aus den Listen entfernt (nicht umgeschrieben); das steht auch im Spielfenster.
 
 ## Wortlisten
-`npm run fetch:wordlists` lädt Listen aus dem Netz, filtert auf genau 5 Buchstaben a–z und schreibt `wordlists/<lang>.words.txt` (gültige Eingaben) und `<lang>.solutions.txt` (mögliche Tageswörter, häufige echte Wörter; Eigennamen, Fremdwörter und manuelle Sperren aus `wordlists/blocklist.<lang>.txt` ausgenommen). Die Dateien liegen im Repo und im Docker-Image; beim Start liest der Server neue Wörter in die Datenbank (Sperren aus dem Admin bleiben bestehen). Ein Verzeichnis außerhalb des Repos geht per `WORDLE_DIR`.
+`npm run fetch:wordlists` lädt Listen aus dem Netz, filtert auf genau 5 Buchstaben a–z und schreibt `wordlists/<lang>.words.txt` (gültige Eingaben) und `<lang>.solutions.txt` (mögliche Tageswörter, häufige echte Wörter; Eigennamen, Fremdwörter und manuelle Sperren aus `wordlists/blocklist.<lang>.txt` ausgenommen; dazu kommen die von Hand gewählten Zusätze aus `wordlists/extra.<lang>.txt`, die alle Filter außer den Sperren umgehen). Die Dateien liegen im Repo und im Docker-Image; beim Start gleicht der Server die Datenbank damit ab: neue Wörter kommen dazu, aus `<lang>.solutions.txt` gestrichene sind keine Tageswörter mehr, bleiben aber als Eingabe gültig (Sperren aus dem Admin und bereits gezogene Tageswörter bleiben bestehen). Ein Verzeichnis außerhalb des Repos geht per `WORDLE_DIR`.
 
 | Quelle | Verwendung | Lizenz |
 |---|---|---|
@@ -30,7 +30,7 @@ Kacheln, Tastatur und Meldungen im Wordle nutzen **Clear Sans Bold** (Intel, Apa
 | [hermitdave/FrequencyWords](https://github.com/hermitdave/FrequencyWords) (2018, 50k) | Häufigkeiten de/en | MIT (laut README; Quelle: OpenSubtitles) |
 | [dominictarr/random-name](https://github.com/dominictarr/random-name) | Vornamen (aus den Lösungen entfernt) | MIT |
 
-Die Lösungslisten sind maschinell gefiltert und enthalten trotzdem ungeeignete Wörter (Namen, Anstößiges, Konjugationen, Fremdwörter). Solche Wörter im Admin-Tab sperren oder in `wordlists/blocklist.<lang>.txt` eintragen (`wort` = nur nicht als Tageswort, `!wort` = auch nicht als Eingabe). Lizenzangaben bitte vor einer Veröffentlichung noch einmal an den Quellen prüfen.
+Die Lösungslisten sind maschinell gefiltert und im Dezember 2026 von Hand durchgesehen und um gängige Wörter, vor allem Substantive, erweitert worden (de 1655, en 2578 Wörter). Nicht als Tageswort gewünscht: Namen, Anstößiges, Umgangssprache, Du- und Befehlsformen, seltene Beugungsformen, Fremdwörter; normale Verbformen wie „macht“ bleiben. Weitere Funde im Admin-Tab sperren oder in `wordlists/blocklist.<lang>.txt` eintragen (`wort` = nur nicht als Tageswort, `!wort` = auch nicht als Eingabe). Lizenzangaben bitte vor einer Veröffentlichung noch einmal an den Quellen prüfen.
 
 ## Erinnerung um 9 Uhr (optional)
 Pro Wordle einschaltbar (tägliches Wordle je Sprache, jede Gruppe): Glocke im Wordle-Hub bzw. in der Gruppe. Beim Einschalten aktiviert die App bei Bedarf die Push-Benachrichtigungen des Geräts und meldet die Zeitzone des Browsers; um 9:00–9:59 **lokaler** Zeit sendet der Server (Prüfung minütlich) genau eine Nachricht je Wordle und lokalem Tag – nicht, wenn man das Wordle schon gespielt hat. Standard: aus. Mit gespeicherter Serie: „Halte deine Serie …“.

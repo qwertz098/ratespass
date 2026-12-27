@@ -116,7 +116,7 @@ test('Bot-Spiel läuft bis zum Ende und der Bot zieht automatisch', async () => 
   const g = (await call('GET', `/api/games/${id}`, undefined, a.token)).json.game
   assert.equal(g.status, 'finished')
   assert.equal(g.score.me, 18)
-  assert.ok(g.score.opp >= 0 && g.score.opp < 18)
+  assert.ok(g.score.opp >= 0 && g.score.opp <= 18) // Der Bot rät zufällig (BOT_SKILL) und kann selten auch alles richtig haben
   assert.equal(g.opp.is_bot, true)
 })
 

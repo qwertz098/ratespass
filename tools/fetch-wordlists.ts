@@ -1,7 +1,7 @@
 // Lädt Wortlisten aus dem Netz und erzeugt die 5-Buchstaben-Listen für Wordle (wordlists/<lang>.words.txt und <lang>.solutions.txt).
 // Verwendung: npm run fetch:wordlists [-- --out wordlists]
 // Quellen (Lizenzen siehe docs/WORDLE.md): Rateliste en: tabatkins/wordle-list (MIT), Wörterliste de: lorenbrichter/Words (CC0),
-// Häufigkeiten: hermitdave/FrequencyWords 2018 (MIT), Vornamen: dominictarr/random-name (MIT). Manuelle Sperren: wordlists/blocklist.<lang>.txt.
+// Häufigkeiten: hermitdave/FrequencyWords 2018 (MIT), Vornamen: dominictarr/random-name (MIT). Von Hand gepflegt: wordlists/blocklist.<lang>.txt (Sperren) und extra.<lang>.txt (Zusätze).
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -30,11 +30,11 @@ export async function run(outDir: string, log: (m: string) => void = console.log
   const texts: Record<string, { big: string; freq: string }> = {}
   for (const lang of WORDLE_LANGS) texts[lang] = { big: await get(SOURCES.big[lang]), freq: await get(SOURCES.freq[lang]) }
   for (const lang of WORDLE_LANGS) {
-    const block = path.join(outDir, `blocklist.${lang}.txt`)
+    const manual = (name: string) => { const f = path.join(outDir, `${name}.${lang}.txt`); return fs.existsSync(f) ? lines(fs.readFileSync(f, 'utf8')) : [] }
     const en = lang === 'de' ? lines(texts.en.big) : []
     const r = buildWordlist({
       lang: lang as WordleLang, big: lines(texts[lang].big), freq: freqWords(texts[lang].freq), names, foreign: en,
-      blocklist: fs.existsSync(block) ? lines(fs.readFileSync(block, 'utf8')) : [],
+      blocklist: manual('blocklist'), extra: manual('extra'),
     })
     fs.writeFileSync(path.join(outDir, `${lang}.words.txt`), r.words.join('\n') + '\n')
     fs.writeFileSync(path.join(outDir, `${lang}.solutions.txt`), r.solutions.join('\n') + '\n')
