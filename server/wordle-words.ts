@@ -26,6 +26,8 @@ export interface WordlistInput {
   foreign?: string[]
   /** Zeilen: „wort“ = nur aus den Lösungen entfernen, „!wort“ = überall entfernen. Kommentare mit #. */
   blocklist?: string[]
+  /** Von Hand ausgewählte zusätzliche Lösungen; umgehen Häufigkeits-, Namens- und Fremdwortfilter, nicht aber die Sperrliste. Kommentare mit #. */
+  extra?: string[]
 }
 
 export interface Wordlist { words: string[]; solutions: string[] }
@@ -66,6 +68,10 @@ export function buildWordlist(i: WordlistInput): Wordlist {
     if (names.has(w) || foreign.has(w) || solutionsOnly.has(w)) continue
     if (!isLower && !caps.has(w)) continue // nur Wörter, die in der Wörterliste stehen
     solutions.add(w)
+  }
+  for (const line of i.extra ?? []) {
+    const w = normalizeWord(lang, line.replace(/#.*/, ''))
+    if (w && !solutionsOnly.has(w)) { valid.add(w); solutions.add(w) }
   }
   for (const w of everywhere) { valid.delete(w); solutions.delete(w) }
   const sort = (s: Iterable<string>) => [...s].sort((a, b) => a.localeCompare(b, lang))
