@@ -10,6 +10,8 @@ export const config = {
   port: Number(env.PORT ?? 3000),
   dataDir,
   dbPath: env.DB_PATH ?? path.join(dataDir, 'ratespass.db'),
+  /** Obergrenze für hochgeladene Sicherungen im Admin-Bereich (MB). */
+  backupUploadMaxMb: Math.max(1, Number(env.BACKUP_UPLOAD_MAX_MB ?? 500) || 500),
   batchDir: env.BATCH_DIR ?? path.join(root, 'batches'),
   webDir: env.WEB_DIR ?? path.join(root, 'web'),
   /** Ohne ADMIN_TOKEN ist die Moderations-API deaktiviert. */

@@ -116,7 +116,8 @@ Hinweise:
 
 ## Wichtig im Betrieb
 
-- **Backup:** `docker compose exec ratespass node tools/backup.ts /data/backup` erzeugt eine konsistente DB-Kopie **und** sichert `vapid.json`. Regelmäßig (z. B. per Cron) ausführen und den Ordner **außerhalb** der Maschine ablegen. Gehen die VAPID-Schlüssel verloren, erzeugt der Server neue; die App abonniert dann automatisch neu, sobald sie geöffnet wird.
+- **Backup und Wiederherstellung im Browser:** `/admin` → „Backup“: erstellen, herunterladen, hochladen, wiederherstellen, löschen. Die Dateien liegen in `/data/backup`, also im selben Volume wie die Datenbank: **herunterladen und woanders aufbewahren**. Eine Datei enthält alles inklusive Push-Schlüssel (vertraulich). Beim Wiederherstellen wird die Datei geprüft (auch ältere App-Versionen, nicht neuere), der jetzige Stand automatisch gesichert und der Server neu gestartet; danach neu anmelden. Seitdem gelöschte Profile werden erneut gelöscht. Hinter einem eigenen nginx muss `client_max_body_size` zur Dateigröße passen.
+- **Backup per Befehl:** `docker compose exec ratespass node tools/backup.ts /data/backup` erzeugt eine konsistente DB-Kopie **und** sichert `vapid.json`. Regelmäßig (z. B. per Cron) ausführen und den Ordner **außerhalb** der Maschine ablegen. Gehen die VAPID-Schlüssel verloren, erzeugt der Server neue; die App abonniert dann automatisch neu, sobald sie geöffnet wird.
 - **Push:** Läuft ohne Zusatzdienst (VAPID, direkt zu FCM/Mozilla/Apple). `VAPID_SUBJECT` sollte eine echte Kontaktadresse sein. iPhone/iPad: Push funktioniert nur, wenn die App über *Teilen → Zum Home-Bildschirm* installiert ist.
 - **Neue Fragen:** Batch-Datei nach `batches/` legen, Container neu starten. Community-Fragen vorher mit `/admin` → „Batch exportieren“ sichern und einchecken.
 - **Rechtliches:** `web/legal.html` (Impressum/Datenschutz) vor dem öffentlichen Betrieb ausfüllen.

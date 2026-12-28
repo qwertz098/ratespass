@@ -53,6 +53,8 @@ async function load() {
       list.push(...(await lbCards()))
     } else if (status === 'wordle') {
       list.push(...(await wordleCards()))
+    } else if (status === 'backup') {
+      list.push(...(await backupCards()))
     } else if (status === 'ai') {
       list.push(...(await aiCards()))
     } else {
@@ -210,6 +212,53 @@ async function wordleCards() {
   const flags = o.flags.length ? el('div', { className: 'card stack' }, el('div', { className: 'hint', textContent: 'Auffällig (ab 5 Spielen): oft im 1. Versuch gelöst oder Lösungen in unter 5 Sekunden. Hinweise, keine Beweise.' }),
     ...o.flags.map((f) => el('div', { className: 'row' }, el('span', { className: 'grow', textContent: `${f.name} · ${f.public_id}` }), el('span', { className: 'hint', textContent: `${f.games} Spiele · ${f.solved_first_try}× sofort · ${f.solved_fast}× unter 5 s` })))) : null
   return [tiles, ...langCards, force, list, groups, flags].filter(Boolean)
+}
+
+/** Backup: erstellen, herunterladen, hochladen, wiederherstellen. Beim Wiederherstellen startet der Server neu. */
+const KINDS = { upload: 'hochgeladen', auto: 'automatisch' }
+const mb = (n) => (n / 1048576).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' MB'
+
+async function waitForRestart() {
+  for (let i = 0; i < 60; i++) {
+    await new Promise((r) => setTimeout(r, 1000))
+    const s = await fetch('/api/admin/me').then((r) => r.status).catch(() => 0)
+    if (s === 401) return true // Sitzungen liegen im Speicher: 401 heißt, der neu gestartete Server antwortet
+  }
+  return false
+}
+
+async function backupCards() {
+  const { backups } = await call('GET', '/api/admin/backups')
+  const when = (b) => new Date(b.created_at).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' })
+  const file = el('input', { type: 'file', accept: '.db', hidden: true, onchange: guarded(async () => {
+    const f = file.files[0]
+    if (!f) return
+    file.value = ''
+    toast('Wird hochgeladen und geprüft …')
+    const res = await fetch('/api/admin/backups/upload', { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: f })
+    if (res.status === 401) return showLogin('Sitzung abgelaufen – bitte neu anmelden.')
+    const json = await res.json().catch(() => ({}))
+    if (!res.ok) throw new Error(json.message || res.status)
+    toast('Geprüft. Mit „Wiederherstellen“ einspielen.'); load() }) })
+  const restore = (b) => guarded(async () => {
+    if (!confirm(`Stand vom ${when(b)} wiederherstellen?\n\nAlles, was seitdem passiert ist, wird ersetzt: Spiele, Profile, Chats, Fragen. Der jetzige Stand wird vorher automatisch gesichert. Der Server startet kurz neu.`)) return
+    await call('POST', `/api/admin/backups/${b.name}/restore`, {})
+    $('list').replaceChildren(el('div', { className: 'card', textContent: 'Wird wiederhergestellt, der Server startet neu …' }))
+    showLogin(await waitForRestart() ? 'Wiederhergestellt. Bitte neu anmelden.' : 'Der Server meldet sich nicht zurück. Bitte das Log des Containers prüfen.') })
+  const head = el('div', { className: 'card stack' },
+    el('div', { className: 'hint', textContent: 'Ein Backup enthält die ganze Datenbank: Profile, Spiele, Chats, Fragen und die Push-Schlüssel. Es liegt auf demselben Server wie die App, also bitte auch herunterladen und woanders aufbewahren. Die Datei ist vertraulich.' }),
+    el('div', { className: 'row wrap' },
+      el('button', { className: 'btn small primary', textContent: 'Backup erstellen', onclick: guarded(async () => { await call('POST', '/api/admin/backups', {}); toast('Backup erstellt'); load() }) }),
+      el('button', { className: 'btn small', textContent: 'Backup hochladen', onclick: () => file.click() }), file))
+  const rows = backups.map((b) => el('div', { className: 'card stack' },
+    el('div', { className: 'row wrap' }, el('strong', { className: 'grow', textContent: when(b) }), KINDS[b.kind] ? el('span', { className: 'badge', textContent: KINDS[b.kind] }) : null, el('span', { className: 'muted', textContent: mb(b.size) })),
+    el('div', { className: 'row wrap' },
+      el('a', { className: 'btn small', textContent: 'Herunterladen', href: `/api/admin/backups/${b.name}`, download: b.name }),
+      el('button', { className: 'btn small', textContent: 'Wiederherstellen', onclick: restore(b) }),
+      el('button', { className: 'btn small danger', textContent: 'Löschen', onclick: guarded(async () => {
+        if (!confirm(`Backup vom ${when(b)} endgültig löschen?`)) return
+        await call('DELETE', `/api/admin/backups/${b.name}`); toast('Gelöscht'); load() }) }))))
+  return [head, ...(rows.length ? rows : [el('div', { className: 'empty', textContent: 'Noch keine Backups' })])]
 }
 
 /** KI-Schnittstelle: Lücken füllen, Schwierigkeit schätzen, Zielverteilung. Neue Fragen erscheinen unter „Eingereicht“. */
