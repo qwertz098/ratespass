@@ -37,3 +37,6 @@ Siehe [`WORDLE.md`](WORDLE.md#datenschutz): Spiele/Versuche, Gruppen-Mitgliedsch
 
 ## Chat mit Freunden
 `chat_messages` (Absender, Empfänger, Text bis 500 Zeichen, Zeitpunkt, Lesestatus) nur zwischen gegenseitigen Kontakten (`server/chat.ts`). Aufbewahrung `CHAT_RETENTION_DAYS` (Standard 30), Löschung beim Entfernen des Freundes (Verlauf beider Seiten), beim Löschen des Profils und im Sweep. Wer einen Freund entfernt, sperrt ihn zugleich (`chat_blocks`): Die entfernte Person kann die Gegenrichtung nicht neu anlegen. Der Profil-Export (`/api/export`) enthält die eigenen Nachrichten (Auskunft). Push-Mitteilungen enthalten nie den Nachrichtentext.
+
+## Backups
+`/admin` → „Backup“ (`server/backup.ts`) legt vollständige Datenbankkopien in `DATA_DIR/backup` ab, inklusive Chats, Passwort- und Sitzungs-Hashes und Push-Schlüssel. Es gibt keine automatische Löschung: alte Kopien, auch heruntergeladene, löscht der Betreiber selbst. Gelöschte Profile stecken bis dahin noch in älteren Kopien. Beim Wiederherstellen werden alle Profile, die in der ersetzten Datenbank als gelöscht markiert sind, nach dem Neustart erneut gelöscht (`finishRestore`).

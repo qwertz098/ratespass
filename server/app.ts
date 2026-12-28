@@ -107,7 +107,7 @@ export function createApp() {
       if (m === 'method') throw new HttpError(405, 'method_not_allowed')
       const ctx: Ctx = {
         req, res, url, params: m.params, ip: clientIp(req), player: null,
-        body: method === 'GET' || method === 'HEAD' ? {} : await readJson(req),
+        body: method === 'GET' || method === 'HEAD' || m.route.raw ? {} : await readJson(req),
       }
       if (m.route.auth) {
         ctx.player = authenticate(req.headers.authorization)

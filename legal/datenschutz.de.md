@@ -55,6 +55,7 @@ Push-Nachrichten laufen über den Push-Dienst deines Browsers/Betriebssystems, s
 - Anonyme Profile ohne Anmeldung werden nach {{PRIVACY_RETENTION_DAYS}} Tagen ohne Aktivität gelöscht.
 - Wartende Spiele verfallen nach 24 Stunden, Mehrspieler-Runden werden spätestens nach 48 Stunden ausgewertet, inaktive Duelle nach {{DUEL_FORFEIT_DAYS}} Tagen beendet. Reagiert dein Gegner {{DUEL_TAKEOVER_HOURS}} Stunden nicht, kann das Duell mit einem Bot fortgesetzt werden; dein bisheriger Spielverlauf in diesem Duell geht dann auf den Bot über.
 - Mit „Profil löschen“ werden Zugang, Kontakte, Konto, Geburtsjahr, Bestenlisten-Name, Wordle-Spiele und -Mitgliedschaften und deine Zustimmungsdokumentation sofort entfernt; verlässt du eine Wordle-Gruppe, werden deine Spiele darin und deine dorthin geteilten Ergebnisse gelöscht; geteilte Ergebnisse verfallen nach 14 Tagen; abgeschlossene Spiele bleiben für Gegner anonymisiert (Name „—“).
+- Sicherungskopien: Der Betreiber kann Kopien der gesamten Datenbank anlegen, um sie nach einem Fehler oder Datenverlust wiederherzustellen (Art. 6 Abs. 1 lit. f DSGVO). Inzwischen gelöschte Daten können darin enthalten sein, bis der Betreiber die Kopie löscht. Profile, die in der ersetzten Datenbank als gelöscht vermerkt sind, werden nach einer Wiederherstellung erneut gelöscht.
 
 ## Deine Rechte
 - Auskunft und Datenübertragbarkeit: Profil → „Profil & Verlauf herunterladen“; zusätzlich per E-Mail an den Verantwortlichen.

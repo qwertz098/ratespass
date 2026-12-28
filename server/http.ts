@@ -22,17 +22,19 @@ export interface Ctx {
 }
 
 export type Handler = (ctx: Ctx) => unknown | Promise<unknown>
-interface Route { method: string; re: RegExp; keys: string[]; handler: Handler; auth: boolean }
+/** raw: Body nicht als JSON einlesen, der Handler liest den Stream selbst (Datei-Upload). */
+interface RouteOpts { auth?: boolean; raw?: boolean }
+interface Route { method: string; re: RegExp; keys: string[]; handler: Handler; auth: boolean; raw: boolean }
 
 export class Router {
   routes: Route[] = []
-  add(method: string, pattern: string, handler: Handler, opts: { auth?: boolean } = {}) {
+  add(method: string, pattern: string, handler: Handler, opts: RouteOpts = {}) {
     const keys: string[] = []
     const re = new RegExp('^' + pattern.replace(/:(\w+)/g, (_, k) => (keys.push(k), '([^/]+)')) + '/?$')
-    this.routes.push({ method, re, keys, handler, auth: opts.auth ?? true })
+    this.routes.push({ method, re, keys, handler, auth: opts.auth ?? true, raw: opts.raw ?? false })
   }
   get = (p: string, h: Handler, o?: { auth?: boolean }) => this.add('GET', p, h, o)
-  post = (p: string, h: Handler, o?: { auth?: boolean }) => this.add('POST', p, h, o)
+  post = (p: string, h: Handler, o?: RouteOpts) => this.add('POST', p, h, o)
   patch = (p: string, h: Handler, o?: { auth?: boolean }) => this.add('PATCH', p, h, o)
   delete = (p: string, h: Handler, o?: { auth?: boolean }) => this.add('DELETE', p, h, o)
   match(method: string, path: string) {

@@ -1,5 +1,7 @@
 import { VERSION } from './version.ts'
 import crypto from 'node:crypto'
+import fs from 'node:fs'
+import { pipeline } from 'node:stream/promises'
 import { CATEGORIES, CATEGORY_TIERS, TIERS, isCategory, LICENSES, REGIONS, SERVABLE_SQL } from './categories.ts'
 import { config } from './config.ts'
 import { all, get, run, tx, now } from './db.ts'
@@ -13,6 +15,7 @@ import * as pool from './pool.ts'
 import * as chat from './chat.ts'
 import * as rooms from './rooms.ts'
 import * as ai from './ai.ts'
+import * as backup from './backup.ts'
 import * as lb from './leaderboard.ts'
 import * as live from './live.ts'
 import { sofaQuestions } from './sofa.ts'
@@ -632,6 +635,46 @@ router.get('/api/admin/edits', (c) => {
   const after = Number(c.url.searchParams.get('after') ?? 0) || 0
   return { edits: all<{ id: number; group_id: string; lang: string; batch: string | null; old: string; new: string; created_at: number }>(
     'SELECT * FROM edits WHERE id>? ORDER BY id', after).map((e) => ({ ...e, old: JSON.parse(e.old), new: JSON.parse(e.new) })) }
+}, { auth: false })
+
+/* --- Backup und Wiederherstellung (server/backup.ts) --- */
+router.get('/api/admin/backups', (c) => {
+  admin(c)
+  return { backups: backup.listBackups() }
+}, { auth: false })
+
+router.post('/api/admin/backups', (c) => {
+  admin(c)
+  return { backup: backup.createBackup() }
+}, { auth: false })
+
+router.post('/api/admin/backups/upload', async (c) => {
+  admin(c)
+  return { backup: await backup.uploadBackup(c.req) }
+}, { auth: false, raw: true })
+
+router.get('/api/admin/backups/:name', async (c) => {
+  admin(c)
+  const file = backup.backupPath(c.params.name)
+  c.res.writeHead(200, {
+    'content-type': 'application/vnd.sqlite3', 'content-length': fs.statSync(file).size,
+    'content-disposition': `attachment; filename="${c.params.name}"`, 'cache-control': 'no-store',
+  })
+  await pipeline(fs.createReadStream(file), c.res)
+}, { auth: false })
+
+router.delete('/api/admin/backups/:name', (c) => {
+  admin(c)
+  backup.deleteBackup(c.params.name)
+  return { ok: true }
+}, { auth: false })
+
+/** Antwortet erst und startet dann neu; der Neustart spielt die Sicherung ein und meldet alle Admin-Sitzungen ab. */
+router.post('/api/admin/backups/:name/restore', (c) => {
+  admin(c)
+  const safety = backup.stageRestore(c.params.name)
+  c.res.once('close', () => setTimeout(backup.restart, 100))
+  return { ok: true, safety: safety.name }
 }, { auth: false })
 
 /* --- KI-Schnittstelle: Fragen erzeugen, Schwierigkeit schätzen, Verteilung steuern --- */

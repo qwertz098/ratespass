@@ -11,9 +11,11 @@ import { importPendingEstimates } from './estimates.ts'
 import { loadWordlists, sweepShares, wordlePushTick } from './wordle.ts'
 import { autoRun } from './ai.ts'
 import { sweepProfiles } from './erase.ts'
+import { finishRestore } from './backup.ts'
 import { resumeLive, sweepLive } from './live.ts'
 import { missingSettings } from './privacy.ts'
 
+finishRestore()
 importPendingBatches(config.batchDir)
 importPendingEstimates(path.join(config.batchDir, 'estimates'))
 loadWordlists()

@@ -71,6 +71,7 @@ GitHub Pages reicht nicht (nur statisch); die Anleitung für kostenlose Variante
 | `BATCH_DIR` | `./batches` | Fragen-Batches, die beim Start automatisch importiert werden |
 | `MIN_LANG_QUESTIONS` | 30 | Sprache wird erst ab so vielen aktiven Fragen angeboten |
 | `VAPID_SUBJECT` | Repo-URL | Kontakt für Push-Dienste (`mailto:…` oder `https://…`) – für den Betrieb setzen |
+| `BACKUP_UPLOAD_MAX_MB` | 500 | größte Backup-Datei, die sich unter `/admin` → Backup hochladen lässt |
 | `VAPID_FILE` | `DATA_DIR/vapid.json` | Push-Schlüssel (wird beim ersten Start erzeugt, mit dem Backup sichern) |
 | `PUSH_EXTRA_HOSTS` | – | zusätzlich erlaubte Push-Dienst-Hosts (kommagetrennt) |
 

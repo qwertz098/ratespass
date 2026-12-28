@@ -2,8 +2,10 @@ import { DatabaseSync } from 'node:sqlite'
 import fs from 'node:fs'
 import path from 'node:path'
 import { config } from './config.ts'
+import { applyPendingRestore } from './restore.ts'
 
 if (config.dbPath !== ':memory:') fs.mkdirSync(path.dirname(config.dbPath), { recursive: true })
+applyPendingRestore()
 export const db = new DatabaseSync(config.dbPath)
 db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;')
 
@@ -546,15 +548,22 @@ CREATE TABLE chat_blocks(
 );
 `
 
-const version = (db.prepare('PRAGMA user_version').get() as unknown as { user_version: number }).user_version
-for (const [v, sql] of [[1, SCHEMA_V1], [2, SCHEMA_V2], [3, SCHEMA_V3], [4, SCHEMA_V4], [5, SCHEMA_V5], [6, SCHEMA_V6], [7, SCHEMA_V7], [8, SCHEMA_V8], [9, SCHEMA_V9], [10, SCHEMA_V10], [11, SCHEMA_V11], [12, SCHEMA_V12], [13, SCHEMA_V13], [14, SCHEMA_V14], [15, SCHEMA_V15], [16, SCHEMA_V16], [17, SCHEMA_V17], [18, SCHEMA_V18], [19, SCHEMA_V19], [20, SCHEMA_V20]] as const) {
-  if (version < v) {
-    db.exec('BEGIN')
-    db.exec(sql)
-    db.exec(`PRAGMA user_version = ${v}`)
-    db.exec('COMMIT')
+const MIGRATIONS = [[1, SCHEMA_V1], [2, SCHEMA_V2], [3, SCHEMA_V3], [4, SCHEMA_V4], [5, SCHEMA_V5], [6, SCHEMA_V6], [7, SCHEMA_V7], [8, SCHEMA_V8], [9, SCHEMA_V9], [10, SCHEMA_V10], [11, SCHEMA_V11], [12, SCHEMA_V12], [13, SCHEMA_V13], [14, SCHEMA_V14], [15, SCHEMA_V15], [16, SCHEMA_V16], [17, SCHEMA_V17], [18, SCHEMA_V18], [19, SCHEMA_V19], [20, SCHEMA_V20]] as const
+export const SCHEMA_VERSION = MIGRATIONS.at(-1)![0]
+
+/** Hebt eine Datenbank auf das aktuelle Schema (auch für Sicherungen aus älteren App-Versionen, siehe server/backup.ts). */
+export function migrate(d: DatabaseSync) {
+  const version = (d.prepare('PRAGMA user_version').get() as unknown as { user_version: number }).user_version
+  for (const [v, sql] of MIGRATIONS) {
+    if (version < v) {
+      d.exec('BEGIN')
+      d.exec(sql)
+      d.exec(`PRAGMA user_version = ${v}`)
+      d.exec('COMMIT')
+    }
   }
 }
+migrate(db)
 
 type P = null | number | bigint | string
 const cache = new Map<string, ReturnType<typeof db.prepare>>()

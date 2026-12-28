@@ -55,6 +55,7 @@ Push messages go through your browser’s/operating system’s push service if y
 - Anonymous profiles without an account are deleted after {{PRIVACY_RETENTION_DAYS}} days without activity.
 - Waiting games expire after 24 hours, multiplayer rounds are evaluated after 48 hours at the latest, inactive duels end after {{DUEL_FORFEIT_DAYS}} days. If your opponent does not respond for {{DUEL_TAKEOVER_HOURS}} hours, the duel can be continued with a bot; your previous play history in that duel then passes to the bot.
 - With “Delete profile”, access, contacts, account, birth year, leaderboard name, Wordle games and memberships and your consent record are removed immediately; if you leave a Wordle group, your games in it and the results you shared into it are deleted; shared results expire after 14 days; finished games remain anonymised for opponents (name “—”).
+- Backups: the operator can make copies of the entire database in order to restore it after an error or data loss (Art. 6(1)(f) GDPR). Data deleted in the meantime may remain in such a copy until the operator deletes it. Profiles recorded as deleted in the database being replaced are deleted again after a restore.
 
 ## Your rights
 - Access and data portability: Profile → “Download profile & history”; additionally by email to the controller.
